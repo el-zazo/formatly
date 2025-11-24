@@ -1,0 +1,16 @@
+/* Base styles and fonts */
+* {
+  font-family: "Inter", sans-serif;
+}
+
+body {
+  background: linear-gradient(to bottom right, #eef2ff, #ffffff, #faf5ff);
+  min-height: 100vh;
+}
+
+/* Cursor styles */
+button,
+select,
+.cursor-pointer {
+  cursor: pointer;
+}

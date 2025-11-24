@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Formatly - File Format Converter</title>
+    <meta
+      name="description"
+      content="Transform your files to any format in seconds. Supports CSV, JSON, XLSX, XML, and TXT."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📄</text></svg>"
+    />
+
+    <!-- External Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+    <!-- Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/components.css" />
+    <link rel="stylesheet" href="styles/animations.css" />
+  </head>
+  <body
+    class="bg-gradient-to-br from-indigo-50 via-white to-purple-50 min-h-screen"
+  >
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+      <!-- Header -->
+      <div class="text-center mb-10">
+        <div
+          class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl mb-4 shadow-lg"
+        >
+          <svg
+            class="w-10 h-10 text-white"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            />
+          </svg>
+        </div>
+        <h1
+          class="text-5xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-3"
+        >
+          Formatly
+        </h1>
+        <p class="text-gray-500 text-lg">
+          Transform your files to any format in seconds
+        </p>
+        <div
+          class="mt-4 flex items-center justify-center gap-2 text-sm text-gray-400"
+        >
+          <span class="px-2 py-1 bg-gray-100 rounded-md">CSV</span>
+          <span>↔</span>
+          <span class="px-2 py-1 bg-gray-100 rounded-md">JSON</span>
+          <span>↔</span>
+          <span class="px-2 py-1 bg-gray-100 rounded-md">XLSX</span>
+          <span>↔</span>
+          <span class="px-2 py-1 bg-gray-100 rounded-md">XML</span>
+          <span>↔</span>
+          <span class="px-2 py-1 bg-gray-100 rounded-md">TXT</span>
+        </div>
+      </div>
+
+      <!-- Upload Zone - Full (shown when no files) -->
+      <div
+        id="dropZoneFull"
+        class="drop-zone border-3 border-dashed border-gray-300 rounded-2xl p-12 text-center bg-white/50 backdrop-blur-sm cursor-pointer hover:border-indigo-400 transition-all duration-300 mb-8"
+      >
+        <input
+          type="file"
+          id="fileInput"
+          multiple
+          class="hidden"
+          accept=".csv,.json,.xlsx,.xls,.xml,.txt"
+        />
+        <div class="flex flex-col items-center">
+          <div
+            class="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mb-4"
+          >
+            <svg
+              class="w-10 h-10 text-indigo-500"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+              />
+            </svg>
+          </div>
+          <p class="text-xl font-semibold text-gray-700 mb-2">
+            Drop your files here
+          </p>
+          <p class="text-gray-500 mb-4">or click to browse</p>
+          <span
+            class="px-4 py-2 bg-indigo-100 text-indigo-700 rounded-full text-sm font-medium"
+          >
+            Supported: CSV, JSON, XLSX, XLS, XML, TXT
+          </span>
+        </div>
+      </div>
+
+      <!-- Add Files Button (shown when files exist) -->
+      <div id="addFilesSection" class="hidden mb-6">
+        <div class="flex items-center gap-4">
+          <button
+            id="addFilesBtn"
+            class="inline-flex items-center px-5 py-2.5 bg-white border-2 border-dashed border-gray-300 hover:border-indigo-400 hover:bg-indigo-50 text-gray-700 rounded-xl font-medium transition-all duration-300"
+          >
+            <svg
+              class="w-5 h-5 mr-2 text-indigo-500"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+              />
+            </svg>
+            Add More Files
+            <span
+              class="ml-2 px-2 py-0.5 bg-indigo-100 text-indigo-600 rounded-full text-xs"
+              >Drop files anywhere</span
+            >
+          </button>
+          <div
+            class="flex items-center gap-2 px-4 py-2 bg-indigo-50 rounded-xl"
+          >
+            <svg
+              class="w-5 h-5 text-indigo-500"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              />
+            </svg>
+            <span class="text-indigo-700 font-semibold"
+              ><span id="fileCount">0</span> file(s) uploaded</span
+            >
+          </div>
+          <div
+            class="flex items-center gap-2 px-4 py-2 bg-purple-50 rounded-xl"
+          >
+            <svg
+              class="w-5 h-5 text-purple-500"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+              />
+            </svg>
+            <span class="text-purple-700 font-semibold"
+              ><span id="conversionCount">0</span> conversion(s)</span
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div
+        id="actionButtons"
+        class="hidden bg-white rounded-2xl shadow-lg p-4 mb-6"
+      >
+        <div class="flex flex-wrap gap-3 items-center justify-between">
+          <div class="flex flex-wrap gap-3">
+            <button
+              onclick="selectAll()"
+              class="inline-flex items-center px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-colors"
+            >
+              <svg
+                class="w-4 h-4 mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+              Select All
+            </button>
+            <button
+              onclick="deselectAll()"
+              class="inline-flex items-center px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-colors"
+            >
+              <svg
+                class="w-4 h-4 mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+              Deselect All
+            </button>
+            <button
+              onclick="deleteSelected()"
+              class="inline-flex items-center px-4 py-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg font-medium transition-colors"
+            >
+              <svg
+                class="w-4 h-4 mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                />
+              </svg>
+              Delete Selected
+            </button>
+            <button
+              onclick="clearAll()"
+              class="inline-flex items-center px-4 py-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg font-medium transition-colors"
+            >
+              <svg
+                class="w-4 h-4 mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                />
+              </svg>
+              Clear All
+            </button>
+          </div>
+          <button
+            onclick="convertSelected()"
+            class="inline-flex items-center px-6 py-2 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white rounded-lg font-semibold transition-all shadow-lg hover:shadow-xl"
+          >
+            <svg
+              class="w-5 h-5 mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+              />
+            </svg>
+            Convert Selected
+          </button>
+        </div>
+      </div>
+
+      <!-- Download Selected Button -->
+      <div
+        id="downloadSelectedSection"
+        class="hidden bg-white rounded-2xl shadow-lg p-4 mb-6"
+      >
+        <div class="flex flex-wrap gap-3 items-center justify-between">
+          <p class="text-gray-600">
+            <span id="selectedConvertedCount">0</span> selected conversion(s)
+            ready for download
+          </p>
+          <button
+            onclick="downloadSelectedAsZip()"
+            class="inline-flex items-center px-6 py-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white rounded-lg font-semibold transition-all shadow-lg hover:shadow-xl"
+          >
+            <svg
+              class="w-5 h-5 mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+              />
+            </svg>
+            Download Selected as ZIP
+          </button>
+        </div>
+      </div>
+
+      <!-- File List -->
+      <div id="fileList" class="space-y-4"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-16">
+        <div
+          class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4"
+        >
+          <svg
+            class="w-12 h-12 text-gray-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"
+            />
+          </svg>
+        </div>
+        <p class="text-gray-500 text-lg">No files uploaded yet</p>
+      </div>
+    </div>
+
+    <!-- JavaScript Files (order matters for dependencies) -->
+    <script src="scripts/config.js"></script>
+    <script src="scripts/state.js"></script>
+    <script src="scripts/utils.js"></script>
+    <script src="scripts/notifications.js"></script>
+    <script src="scripts/parsers.js"></script>
+    <script src="scripts/converters.js"></script>
+    <script src="scripts/ui.js"></script>
+    <script src="scripts/fileHandlers.js"></script>
+    <script src="scripts/conversionActions.js"></script>
+    <script src="scripts/app.js"></script>
+  </body>
+</html>

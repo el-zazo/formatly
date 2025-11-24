@@ -1,0 +1,24 @@
+/* Drop zone styles */
+.drop-zone.dragover {
+  border-color: #6366f1;
+  background-color: #eef2ff;
+}
+
+/* File card styles */
+.file-card {
+  transition: all 0.3s ease;
+}
+
+.file-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+/* Conversion row styles */
+.conversion-row {
+  transition: all 0.2s ease;
+}
+
+.conversion-row:hover {
+  background-color: #f9fafb;
+}
